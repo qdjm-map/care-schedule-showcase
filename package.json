@@ -1,0 +1,12 @@
+{
+  "name": "care-schedule-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "爬宠照护提醒判定引擎（展示版）：物种分组、周期表、五类非喂食提醒判定。纯函数，可脱离小程序环境直接运行。",
+  "scripts": {
+    "demo": "node demo/care-schedule-demo.js",
+    "test": "node demo/care-schedule-demo.js"
+  },
+  "keywords": ["wechat-miniprogram", "scheduling", "pure-functions"],
+  "license": "UNLICENSED"
+}

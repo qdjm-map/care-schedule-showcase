@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "pop-confirm": "/components/pop-confirm/pop-confirm"
+  },
+  "styleIsolation": "apply-shared"
+}

@@ -1,0 +1,94 @@
+<wxs src="../../utils/theme-icon.wxs" module="th" />
+<view class="rec-root">
+
+  <!-- 概要：距上次 / 建议周期 / (UVB) 距上次换灯 / (UVB) 寿命。
+       UVB 对蛇类、蛛形类不适用 ⇒ 那两格整格不渲染（不是显示「不适用」）：
+       给一条球蟒一个「UVB 寿命 365 天」的格子，比不显示更糟。
+       ★ 动作名全部来自 cleanPlan.action，模板里不写死「清理」或「换水」。 -->
+  <view class="rec-summary">
+    <view class="rec-sum-item">
+      <text class="rec-sum-val {{cleanOverdue ? 'rec-sum-val-warn' : ''}}">{{cleanDays !== null ? cleanDays : '—'}}<text class="rec-sum-unit" wx:if="{{cleanDays !== null}}">天</text></text>
+      <text class="rec-sum-label">上次{{cleanPlan.action}}</text>
+    </view>
+    <view class="rec-sum-item">
+      <text class="rec-sum-val">{{cleanPlan.days}}<text class="rec-sum-unit">天</text></text>
+      <text class="rec-sum-label">建议周期</text>
+    </view>
+    <view class="rec-sum-item" wx:if="{{uvbPlan}}">
+      <text class="rec-sum-val {{uvbOverdue ? 'rec-sum-val-warn' : ''}}">{{uvbDays !== null ? uvbDays : '—'}}<text class="rec-sum-unit" wx:if="{{uvbDays !== null}}">天</text></text>
+      <text class="rec-sum-label">上次换灯</text>
+    </view>
+    <view class="rec-sum-item" wx:if="{{uvbPlan}}">
+      <text class="rec-sum-val">{{uvbPlan.days}}<text class="rec-sum-unit">天</text></text>
+      <text class="rec-sum-label">UVB 寿命</text>
+    </view>
+  </view>
+
+  <!-- 超期提示：原来靠标题右侧徽标的底色表达（红底写「超期 35 天」），
+       现在徽标并进概要，把「差几天」写成一句人话。
+       ★ 条件里再判一次 days > plan：urgent 的口径是 care-schedule 里的比例阈值，
+         别在这里假设它等价于「刚好超期」，否则文案可能算出负数天。 -->
+  <view class="rec-alert" wx:if="{{cleanOverdue && cleanDays !== null && cleanDays > cleanPlan.days}}">
+    <text>已超建议周期 {{cleanDays - cleanPlan.days}} 天，该{{cleanPlan.action}}了</text>
+  </view>
+  <view class="rec-alert" wx:if="{{uvbPlan && uvbOverdue && uvbDays !== null && uvbDays > uvbPlan.days}}">
+    <text>UVB 灯已超出寿命 {{uvbDays - uvbPlan.days}} 天，该换了</text>
+  </view>
+
+  <!-- 一键记录：两个按钮的动作名都来自物种映射，模板里不写死「清理」或「换水」 -->
+  <view class="rec-actions">
+    <view class="rec-btn rec-btn-primary" bindtap="onAddClean"><text>+ 记一次{{cleanPlan.action}}</text></view>
+    <view class="rec-btn rec-btn-ghost" wx:if="{{uvbPlan}}" bindtap="onAddUvb"><text>更换 UVB 灯</text></view>
+  </view>
+
+  <!-- 时间线：圆点按 type 分色（清洁/换水=主色、换灯=次要色），dotClass 在 js 里算 -->
+  <view class="rec-list" wx:if="{{logs.length > 0}}">
+    <view class="rec-item" wx:for="{{logs}}" wx:key="id">
+      <view class="rec-dot {{item.dotClass}}"></view>
+      <view class="rec-body">
+        <view class="rec-head">
+          <text class="rec-day">{{item.date}} {{item.time}}</text>
+        </view>
+        <text class="rec-title">{{item.label}}</text>
+        <text class="rec-note" wx:if="{{item.note}}">{{item.note}}</text>
+      </view>
+      <view class="rec-del" catchtap="onDelete" data-id="{{item.id}}"><text>删除</text></view>
+    </view>
+  </view>
+
+  <view class="rec-empty" wx:if="{{!(logs.length > 0)}}">
+    <image class="rec-empty-icon" src="/assets/icons/protect{{th.sfx(themeClass)}}.svg" mode="aspectFit" />
+    <text class="rec-empty-title">还没有照护记录</text>
+    <text class="rec-empty-hint">记一笔{{cleanPlan.action}}{{uvbPlan ? '、换灯' : ''}}，到期才有据可依</text>
+  </view>
+
+</view>
+
+<pop-confirm visible="{{delVisible}}" title="{{delTitle}}" bind:confirm="onDelConfirm" bind:cancel="onDelCancel" />
+
+<view class="modal-overlay" wx:if="{{showAdd}}" catchtap="onCloseAdd">
+  <view class="add-record-modal" catchtap="noop">
+    <view class="arm-header">
+      <text class="arm-title">{{addTitle}}</text>
+      <view class="arm-close" bindtap="onCloseAdd"><image class="ti-glyph" src="/assets/icons/close{{th.sfx(themeClass)}}.svg" mode="aspectFit" /></view>
+    </view>
+    <view class="arm-body">
+      <view class="arm-group">
+        <text class="arm-label">日期</text>
+        <!-- 允许补记：想起来的往往是几天前那一次，只给「现在」等于逼用户记错日子。
+             end 取今天，防手滑记成未来（未来的清洁记录会把下次到期日推后，静默掩盖真该做的事）。 -->
+        <picker mode="date" value="{{addForm.date}}" end="{{todayYmd}}" bindchange="onDateChange">
+          <view class="arm-input">{{addForm.date || '选择日期'}}</view>
+        </picker>
+      </view>
+      <view class="arm-group">
+        <text class="arm-label">备注（可选）</text>
+        <input class="arm-input" value="{{addForm.note}}" bindinput="onNoteInput" placeholder="如：整换垫材、换 1/3 水"/>
+      </view>
+    </view>
+    <view class="arm-footer">
+      <view class="arm-btn cancel" bindtap="onCloseAdd"><text>取消</text></view>
+      <view class="arm-btn save" bindtap="onSave"><text>保存</text></view>
+    </view>
+  </view>
+</view>

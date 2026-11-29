@@ -1,0 +1,425 @@
+/* care-record —— 照护记录（2026-11-28 统一到记录页通用骨架 rec-*）
+   与 health-log 的 hl-* 是同一套设计语言：概要数字 -> 主/次按钮 -> 圆点时间线 -> 空态。
+   ★ 颜色全部取全局 CSS 变量，跟随主题/暗色自动变；不要写死 #fff / #10B981。
+   ★★ 本段在「自动同步区」哨兵之前 —— 属于组件自有样式，不会被重跑同步覆盖。
+      弹层类（.modal-overlay / .add-record-modal / .arm-* / .rec-del）由自动同步区提供，
+      这里不要重复定义，否则两边各一份、改一处漏一处。
+   ★★ 骨架是「一个脚本一份源」：改 .rec-* 请改 _scratch/_rec_ui_4more_3end.js 的
+      BASE_CSS（体重那份在 _rec_ui_weight_3end.js），别只改这一个文件。 */
+
+.rec-root {
+  padding: 0 0 40rpx;
+}
+
+/* ---------- 概要 ---------- */
+.rec-summary {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border-radius: 20rpx;
+  padding: 20rpx 12rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 12rpx var(--shadow-color);
+}
+
+/* min-width:0：长标签（「距上次换水(天)」）不会把 flex 子项顶破 */
+.rec-sum-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rec-sum-val {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--primary-dark);
+  line-height: 1.3;
+}
+
+.rec-sum-label {
+  font-size: 22rpx;
+  color: var(--text-tertiary);
+  margin-top: 4rpx;
+  text-align: center;
+}
+.rec-sum-unit {
+  font-size: 20rpx;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  margin-left: 2rpx;
+}
+
+/* ---------- 操作 ---------- */
+.rec-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+/* min-width:0 同概要：动作名带物种前缀时（「记一次换水」）按钮等宽不撑破 */
+.rec-btn {
+  flex: 1;
+  min-width: 0;
+  height: 76rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  font-size: 27rpx;
+}
+
+.rec-btn-primary {
+  background: var(--primary-color);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.rec-btn-primary:active {
+  opacity: 0.92;
+  transform: scale(0.99);
+}
+
+/* ---------- 时间线 ---------- */
+.rec-list {
+  background: var(--bg-card);
+  border-radius: 20rpx;
+  padding: 8rpx 20rpx;
+  box-shadow: 0 4rpx 12rpx var(--shadow-color);
+}
+
+.rec-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: 22rpx 0 22rpx 24rpx;
+  border-bottom: 1rpx solid var(--border-color);
+}
+
+.rec-item:last-child {
+  border-bottom: none;
+}
+
+/* 左侧圆点（绝对定位，和 health-log 的 .hl-dot 同一套尺寸与位置） */
+.rec-dot {
+  position: absolute;
+  left: 0;
+  top: 34rpx;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+
+.rec-dot-up {
+  background: var(--primary-color);
+}
+
+.rec-dot-down {
+  background: var(--secondary-color);
+}
+
+.rec-dot-first {
+  background: var(--text-tertiary);
+}
+
+.rec-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 6rpx;
+}
+
+.rec-day {
+  font-size: 23rpx;
+  color: var(--text-tertiary);
+}
+
+.rec-change {
+  font-size: 22rpx;
+  margin-left: auto;
+}
+
+.rec-change-up {
+  color: var(--primary-color);
+}
+
+.rec-change-down {
+  color: var(--text-secondary);
+}
+
+.rec-change-first {
+  color: var(--text-tertiary);
+}
+
+.rec-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+/* ---------- 空态 ---------- */
+.rec-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 40rpx;
+  background: var(--bg-card);
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 12rpx var(--shadow-color);
+}
+
+.rec-empty-icon {
+  width: 96rpx;
+  height: 96rpx;
+  opacity: 0.5;
+  margin-bottom: 20rpx;
+}
+
+.rec-empty-title {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.rec-empty-hint {
+  font-size: 23rpx;
+  color: var(--text-tertiary);
+  margin-top: 10rpx;
+  text-align: center;
+  line-height: 1.6;
+}
+/* 次按钮：UVB 不是每个物种都有，有就并排、没有主按钮自己占满整行 */
+.rec-btn-ghost {
+  background: var(--bg-card-light);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* 超期天数换警示色：逾期是「该做了」，不是「数据涨了」，所以不用主色 */
+.rec-sum-val-warn {
+  color: var(--error-color);
+}
+
+/* 超期提示：原来靠标题右侧徽标的底色表达，现在徽标并进概要，改成一行字把「差几天」说清楚 */
+.rec-alert {
+  padding: 14rpx 20rpx;
+  margin-bottom: 16rpx;
+  border-radius: 14rpx;
+  background: var(--bg-card-light);
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+/* 记录行备注：比正文小一号、次级色，不与动作名抢注意力（原 .care-note） */
+.rec-note {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 23rpx;
+  color: var(--text-tertiary);
+}
+
+/* ═════ 以下由 scripts/sync_component_styles.js 从 pages/pet-home/pet-home.wxss 自动同步 ═════
+
+   抖音小程序没有 styleIsolation（与微信机制不同），
+   页面样式里的规则进不到组件内部。
+   组件必须样式自足，否则抖音端整块塔成纯文本。
+   ★ 要改这里的样式：改源文件 pages/pet-home/pet-home.wxss 后重跑脚本，
+     不要直接改本区域（下次同步会被整块覆盖）。 */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 10000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.add-record-modal {
+  width: 100%;
+  max-height: 85vh;
+  background: var(--bg-card);
+  border-radius: 16rpx 16rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  border: 1rpx solid var(--border-color);
+
+  padding-bottom: calc(24rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));}
+
+.arm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx 32rpx 20rpx;
+  border-bottom: 1rpx solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.arm-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.arm-close {
+  width: 48rpx;
+  height: 48rpx;
+  background: var(--bg-card-light);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+
+.arm-body {
+  padding: 24rpx 32rpx;
+  width: 100%;
+  box-sizing: border-box;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.arm-group {
+  margin-bottom: 24rpx;
+  width: 100%;
+}
+
+.arm-label {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.arm-input {
+  padding: 22rpx 24rpx;
+  background: var(--bg-input, #FFF8F0);
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: var(--text-primary);
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+  min-height: 80rpx;
+  line-height: 1.5;
+  border: 1rpx solid var(--border-color);
+}
+
+.arm-footer {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 32rpx calc(40rpx + constant(safe-area-inset-bottom));
+  padding: 20rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.arm-btn {
+  flex: 1;
+  text-align: center;
+  padding: 28rpx 0;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.arm-btn.cancel {
+  background: var(--bg-card-light);
+  color: var(--text-secondary);
+  border: 1rpx solid var(--border-color);
+}
+
+.arm-btn.save {
+  background: var(--primary-color);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-warm-md);
+}
+
+.em-btn.cancel {
+  background: var(--bg-card-light);
+  color: var(--text-secondary);
+  border: 1rpx solid var(--border-color);
+}
+
+.em-btn.save {
+  background: var(--primary-color);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-warm-md);
+}
+
+.ap-btn.cancel {
+  background: var(--bg-card-light);
+  color: var(--text-secondary);
+  border: 1rpx solid var(--border-color);
+}
+
+.ap-btn.save {
+  background: var(--primary-color);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-warm-md);
+}
+
+/* 喂食/体重/蜕皮记录删除按钮（与 .note-delete 同款红色样式） */
+.rec-del {
+  flex-shrink: 0;
+  padding: 8rpx 18rpx;
+  margin-left: 10rpx;
+  background: rgba(255,71,87,0.12);
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  color: var(--ink-error);
+}
+
+.rec-del text {
+  color: var(--ink-error);
+}
+
+.an-btn.cancel {
+  background: var(--bg-card-light);
+  color: var(--text-secondary);
+  border: 1rpx solid var(--border-color);
+}
+
+.an-btn.save {
+  background: var(--primary-color);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-warm-md);
+}
+
+.qa-btn.cancel {
+  background: var(--bg-card-light);
+  color: var(--text-secondary);
+  border: 1rpx solid var(--border-color);
+}
+
+.rm-btn.save {
+  background: var(--primary-color);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-warm-md);
+}
+
+.arm-btn.save:active { opacity: 0.92; transform: scale(0.98); }
+
+.em-btn.save:active { opacity: 0.92; transform: scale(0.98); }
+
+.ap-btn.save:active { opacity: 0.92; transform: scale(0.98); }
+
+.an-btn.save:active { opacity: 0.92; transform: scale(0.98); }
+
+.rm-btn.save:active { opacity: 0.92; transform: scale(0.98); }
+
+/* ═════ 自动同步区结束 ═════ */
