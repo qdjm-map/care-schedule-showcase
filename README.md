@@ -1,5 +1,9 @@
 # 爬宠照护提醒判定引擎（展示版）
 
+> 本项目是 [爬宠map（GeneMap）](https://genemap.icu/) 生产小程序中抽出的照护提醒模块展示版。
+> 爬宠map 由青岛吉迈信息科技有限公司运营，提供物种百科、基因图谱与基因计算器、AI 助手（RAG）、宠物档案与繁育管理、冻鼠饲料自营商城。
+> 项目总介绍：[qdjm-map/genemap](https://github.com/qdjm-map/genemap) ｜ 官网：[genemap.icu](https://genemap.icu/) ｜ 联系：service@genemap.icu
+
 从生产小程序「爬宠Map」中抽出的照护提醒判定层。它的核心变化只有一句话：
 
 > **把「等用户自己建提醒」改成「系统按物种算下一次」。**
@@ -156,7 +160,15 @@ deletePetRecord(petId, id) -> Promise<any>
 
 ---
 
+## 相关链接
+
+- 爬宠map 项目总介绍（功能全景 / 技术架构 / FAQ）：[qdjm-map/genemap](https://github.com/qdjm-map/genemap)
+- 官网与网页版：[genemap.icu](https://genemap.icu/)
+- 微信 / 抖音小程序：搜索「爬宠map」
+- 商务与合作：service@genemap.icu
+
 ## 许可
 
 版权保留。本仓库仅用于浏览与技术评估，未经书面许可不得复制、修改、分发或商业使用。
 详见 [LICENSE](LICENSE)。
+
