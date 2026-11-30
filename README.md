@@ -164,7 +164,7 @@ deletePetRecord(petId, id) -> Promise<any>
 
 - 爬宠map 项目总介绍（功能全景 / 技术架构 / FAQ）：[qdjm-map/genemap](https://github.com/qdjm-map/genemap)
 - 官网与网页版：[genemap.icu](https://genemap.icu/)
-- 微信 / 抖音小程序：搜索「爬宠map」
+- 微信小程序：搜索「爬宠map」（抖音端适配中）
 - 商务与合作：service@genemap.icu
 
 ## 许可
